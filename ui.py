@@ -1,0 +1,136 @@
+import customtkinter as ctk
+
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("blue")
+
+class RipplePlannerApp(ctk.CTk):
+    def __init__(self, planner):
+        super().__init__()
+
+        self.planner = planner
+
+        self.title("RipplePlanner")
+        self.geometry("1000x600")
+
+        self.sidebar = ctk.CTkFrame(self, width=200)
+        self.sidebar.pack(side="left", fill="y")
+
+        self.main_frame = ctk.CTkFrame(self)
+        self.main_frame.pack(side="right", expand=True, fill="both")
+
+        self.create_sidebar()
+        self.show_home()
+
+    def create_sidebar(self):
+        ctk.CTkLabel(self.sidebar, text="RipplePlanner", font=("Arial", 18)).pack(pady=20)
+
+        ctk.CTkButton(self.sidebar, text="Home", command=self.show_home).pack(pady=10)
+        ctk.CTkButton(self.sidebar, text="Tasks", command=self.show_tasks).pack(pady=10)
+        ctk.CTkButton(self.sidebar, text="Grades").pack(pady=10)
+        ctk.CTkButton(self.sidebar, text="Stats").pack(pady=10)
+        ctk.CTkButton(self.sidebar, text="Settings").pack(pady=10)
+
+    def clear_main(self):
+        for widget in self.main_frame.winfo_children():
+            widget.destroy()
+
+    def show_home(self):
+        self.clear_main()
+
+        ctk.CTkLabel(
+            self.main_frame,
+            text="Good evening, Areez",
+            font=("Arial", 26, "bold")
+        ).pack(anchor="w", padx=30, pady=(30, 5))
+    
+
+        ctk.CTkLabel(
+            self.main_frame,
+            text="keep building your ripple",
+            font=("Arial", 15)
+        ).pack(anchor="w", padx=30, pady=(0, 20))
+
+        top_cards = ctk.CTkFrame(self.main_frame, fg_color="transparent")
+        top_cards.pack(fill="x", padx=30)
+
+        ripple_card = ctk.CTkFrame(top_cards, corner_radius=15)
+        ripple_card.pack(side="left", expand=True, fill="both", padx=(0, 10), pady=10)
+
+        ctk.CTkLabel(
+            ripple_card,
+            text="Ripple_Score",
+            font=("Arial", 16, "bold")
+        ).pack(anchor="w", padx=20, pady=(15, 5))
+
+        ctk.CTkLabel(
+            ripple_card,
+            text="825",
+            font=("Arial", 40, "bold")
+        ).pack(pady=(20, 0))
+
+        ctk.CTkLabel(
+            ripple_card,
+            text="/1000",
+            font=("Arial", 14)
+        ).pack(pady=15)
+
+        focus_card = ctk.CTkFrame(top_cards, corner_radius=15)
+        focus_card.pack(side="left", expand=True, fill="both", padx=(10, 0), pady=10)
+
+        ctk.CTkLabel(
+            focus_card,
+            text="Today's Focus",
+            font=("Arial", 16, "bold")
+        ).pack(anchor="w", padx=20, pady=(15, 10))
+
+        for task in self.planner.get_tasks():
+            ctk.CTkLabel(
+                focus_card,
+                text=f"o {task.title}",
+                font=("Arial", 14)
+            ).pack(anchor="w", padx=25, pady=5)
+
+        ctk.CTkButton(
+            focus_card,
+            text="+ add Task"
+        ).pack(fill="x", padx=20, pady=20)
+
+    def show_tasks(self):
+        self.clear_main()
+
+        title = ctk.CTkLabel(self.main_frame, text="My Tasks", font=("Arial", 26, "bold"))
+        title.pack(anchor="w", padx=30, pady=(30, 20))
+
+        task_list_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
+        task_list_frame.pack(fill="both", expand=True, padx=30, pady=10)
+
+        for task in self.planner.get_tasks():
+            task_row = ctk.CTkFrame(task_list_frame, corner_radius=12)
+            task_row.pack(fill="x", pady=8)
+            ctk.CTkLabel(
+                task_row,
+                text="○",
+                width=30,
+                font=("Arial", 15, "bold")
+            ).pack(side="left", padx=15, pady=15)
+
+            ctk.CTkLabel(
+                task_row,
+                text=f"Difficulty: {task.difficulty}/10",
+                font=("Arial", 13)
+            ).pack(side="left", padx=15)
+
+            ctk.CTkLabel(
+                task_row,
+                text=f"Due in {task.days_until_due} days",
+                font=("Arial", 13)
+            ).pack(side="right", padx=15)
+
+
+    def complete_task(self, task):
+        task.toggle_completed()
+        self.show_tasks()
+
+
+
+
