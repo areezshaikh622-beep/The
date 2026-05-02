@@ -3,6 +3,7 @@ import customtkinter as ctk
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
+
 class RipplePlannerApp(ctk.CTk):
     def __init__(self, planner):
         super().__init__()
@@ -22,7 +23,11 @@ class RipplePlannerApp(ctk.CTk):
         self.show_home()
 
     def create_sidebar(self):
-        ctk.CTkLabel(self.sidebar, text="RipplePlanner", font=("Arial", 18)).pack(pady=20)
+        ctk.CTkLabel(
+            self.sidebar,
+            text="RipplePlanner",
+            font=("Arial", 18)
+        ).pack(pady=20)
 
         ctk.CTkButton(self.sidebar, text="Home", command=self.show_home).pack(pady=10)
         ctk.CTkButton(self.sidebar, text="Tasks", command=self.show_tasks).pack(pady=10)
@@ -42,11 +47,10 @@ class RipplePlannerApp(ctk.CTk):
             text="Good evening, Areez",
             font=("Arial", 26, "bold")
         ).pack(anchor="w", padx=30, pady=(30, 5))
-    
 
         ctk.CTkLabel(
             self.main_frame,
-            text="keep building your ripple",
+            text="Keep building your ripple",
             font=("Arial", 15)
         ).pack(anchor="w", padx=30, pady=(0, 20))
 
@@ -56,9 +60,11 @@ class RipplePlannerApp(ctk.CTk):
         ripple_card = ctk.CTkFrame(top_cards, corner_radius=15)
         ripple_card.pack(side="left", expand=True, fill="both", padx=(0, 10), pady=10)
 
+        ripple_score = self.planner.calculate_total_points()
+
         ctk.CTkLabel(
             ripple_card,
-            text="Ripple_Score",
+            text="Ripple Score",
             font=("Arial", 16, "bold")
         ).pack(anchor="w", padx=20, pady=(15, 5))
 
@@ -84,21 +90,27 @@ class RipplePlannerApp(ctk.CTk):
         ).pack(anchor="w", padx=20, pady=(15, 10))
 
         for task in self.planner.get_tasks():
+            check_text = "✓" if task.completed else "○"
+
             ctk.CTkLabel(
                 focus_card,
-                text=f"o {task.title}",
+                text=f"{check_text} {task.title}",
                 font=("Arial", 14)
             ).pack(anchor="w", padx=25, pady=5)
 
         ctk.CTkButton(
             focus_card,
-            text="+ add Task"
+            text="+ Add Task"
         ).pack(fill="x", padx=20, pady=20)
 
     def show_tasks(self):
         self.clear_main()
 
-        title = ctk.CTkLabel(self.main_frame, text="My Tasks", font=("Arial", 26, "bold"))
+        title = ctk.CTkLabel(
+            self.main_frame,
+            text="My Tasks",
+            font=("Arial", 26, "bold")
+        )
         title.pack(anchor="w", padx=30, pady=(30, 20))
 
         task_list_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
@@ -107,12 +119,21 @@ class RipplePlannerApp(ctk.CTk):
         for task in self.planner.get_tasks():
             task_row = ctk.CTkFrame(task_list_frame, corner_radius=12)
             task_row.pack(fill="x", pady=8)
+
+            check_text = "✓" if task.completed else "○"
+
+            ctk.CTkButton(
+                task_row,
+                text=check_text,
+                width=35,
+                command=lambda t=task: self.complete_task(t)
+            ).pack(side="left", padx=15, pady=15)
+
             ctk.CTkLabel(
                 task_row,
-                text="○",
-                width=30,
+                text=task.title,
                 font=("Arial", 15, "bold")
-            ).pack(side="left", padx=15, pady=15)
+            ).pack(side="left", padx=10)
 
             ctk.CTkLabel(
                 task_row,
@@ -125,7 +146,6 @@ class RipplePlannerApp(ctk.CTk):
                 text=f"Due in {task.days_until_due} days",
                 font=("Arial", 13)
             ).pack(side="right", padx=15)
-
 
     def complete_task(self, task):
         task.toggle_completed()

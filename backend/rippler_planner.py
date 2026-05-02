@@ -18,6 +18,17 @@ class RipplePlanner:
 
     def get_tasks(self):
         return self.tasks
+    
+    def calculate_total_points(self):
+        total = 0
+
+        for task in self.tasks:
+            if task.completed:
+                total += task.points
+
+            
+        return total
+
 
 
 class Task:
@@ -201,4 +212,3 @@ class ProgressTracker:
 
     def get_tasks_completed(self):
         return self.tasks_completed
-
