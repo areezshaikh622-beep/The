@@ -20,7 +20,7 @@ class RipplePlannerApp(ctk.CTk):
         self.grade_manager.add_grade(Grade("English", 78, 3))
 
         self.title("RipplePlanner")
-        self.geometry("1000x600")
+        self.geometry("1000x700")
 
         self.sidebar = ctk.CTkFrame(self, width=200)
         self.sidebar.pack(side="left", fill="y")
@@ -66,7 +66,7 @@ class RipplePlannerApp(ctk.CTk):
         ctk.CTkButton(self.sidebar, text="Home", command=self.show_home).pack(pady=10)
         ctk.CTkButton(self.sidebar, text="Tasks", command=self.show_tasks).pack(pady=10)
         ctk.CTkButton(self.sidebar, text="Grades", command=self.show_grades).pack(pady=10)
-        ctk.CTkButton(self.sidebar, text="Stats").pack(pady=10)
+        ctk.CTkButton(self.sidebar, text="Stats", command=self.show_stats).pack(pady=10)
         ctk.CTkButton(self.sidebar, text="Settings").pack(pady=10)
 
     def clear_main(self):
@@ -95,35 +95,52 @@ class RipplePlannerApp(ctk.CTk):
         top_cards = ctk.CTkFrame(self.main_frame, fg_color="transparent")
         top_cards.pack(fill="x", padx=30, pady=(10, 5))
 
+        bottom_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
+        bottom_frame.pack(fill="x", padx=30, pady=10)
+
+        # LEFT: Motivation
+        motivation_card = ctk.CTkFrame(bottom_frame, corner_radius=15, fg_color="#1e293b")
+        motivation_card.pack(side="left", fill="both", expand=True, padx=(0, 10))
+
+        ctk.CTkLabel(
+            motivation_card,
+            text="Daily Motivation",
+            font=("Arial", 16, "bold")
+        ).pack(anchor="w", padx=20, pady=(15, 5))
+
+        ctk.CTkLabel(
+            motivation_card,
+            text="Small actions today,\nbig ripples tomorrow.",
+            font=("Arial", 14)
+        ).pack(anchor="w", padx=20, pady=5)
+
+        ctk.CTkLabel(
+            motivation_card,
+            text="🌊 Keep pushing forward!",
+            font=("Arial", 13),
+            text_color="#94a3b8"
+        ).pack(anchor="w", padx=20, pady=(0, 15))
+
+
+        # RIGHT: Quick Stats
+        quick_stats = ctk.CTkFrame(bottom_frame, fg_color="transparent")
+        quick_stats.pack(side="left", fill="both", expand=True, padx=(10, 0))
+
+        completed_tasks = self.planner.count_completed_tasks()
+        total_tasks = len(self.planner.get_tasks())
+        ripple_score = self.planner.calculate_total_points()
+
+        self.create_stat_card(quick_stats, "🔥 Streak", str(self.streak_manager.get_streak()))
+        self.create_stat_card(quick_stats, "✅ Tasks", str(completed_tasks))
+        self.create_stat_card(quick_stats, "🌊 Score", str(ripple_score))
+
+
         ripple_card = ctk.CTkFrame(top_cards, corner_radius=15, fg_color="#1e293b")
         ripple_card.pack(side="left", fill="both", expand=True, padx=(0, 10), pady=10)
 
         focus_card = ctk.CTkFrame(top_cards, corner_radius=15, fg_color="#1e293b")
         focus_card.pack(side="left", fill="both", expand=True, padx=(10, 0), pady=10)
 
-        stats_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
-        stats_frame.pack(fill="x", padx=30, pady=10)
-
-        completed_tasks = self.planner.count_completed_tasks()
-        total_tasks = len(self.planner.get_tasks())
-
-        self.create_stat_card(
-            stats_frame,
-            "🔥 Day Streak",
-            f"{self.streak_manager.get_streak()} days"
-        )
-
-        self.create_stat_card(
-            stats_frame,
-            "✅ Tasks Completed",
-            f"{completed_tasks}/{total_tasks}"
-        )
-
-        self.create_stat_card(
-            stats_frame,
-            "🌊 Ripple Score",
-            str(ripple_score)
-        )
 
         ctk.CTkLabel(
             ripple_card, 
@@ -381,6 +398,18 @@ class RipplePlannerApp(ctk.CTk):
 
             ctk.CTkLabel(
                 card,
+                text=f"Credits: {grade.credits}",
+                font=("Arial", 14)
+            ).pack(side="left", padx=30)
+
+            ctk.CTkLabel(
+                card,
+                text=f"Points: {grade.get_gpa_points()}",
+                font=("Arial", 14)
+            ).pack(side="left", padx=30)
+
+            ctk.CTkLabel(
+                card,
                 text=grade.course_name,
                 font=("Arial", 16, "bold")
             ).pack(side="left", padx=20, pady=15)
@@ -396,3 +425,92 @@ class RipplePlannerApp(ctk.CTk):
                 text=f"{grade.percent_grade}%",
                 font=("Arial", 14)
             ).pack(side="right", padx=20)
+
+        summary_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
+        summary_frame.pack(fill="x", padx=30, pady=15)
+
+        total_credits = 0
+        quality_points = 0
+
+        for grade in self.grade_manager.get_grades():
+            total_credits += grade.credits
+            quality_points += grade.get_gpa_points() * grade.credits
+
+
+        self.create_stat_card(summary_frame, "Total Credits", str(total_credits))
+        self.create_stat_card(summary_frame, "Quality Points", f"{quality_points:.1f}")
+        self.create_stat_card(summary_frame, "GPA", f"{self.grade_manager.calculate_gpa():.2f}")
+
+
+
+    def show_stats(self):
+        self.clear_main()
+
+        ctk.CTkLabel(self.main_frame, text="My Stats", font=("Arial", 26, "bold")).pack(anchor="w", padx=30, pady=(30, 20))
+
+        stats_top = ctk.CTkFrame(self.main_frame, fg_color="transparent")
+        stats_top.pack(fill="x", padx=30, pady=10)
+
+        completed_tasks = self.planner.count_completed_tasks()
+        total_tasks = len(self.planner.get_tasks())
+        ripple_score = self.planner.calculate_total_points()
+
+        if total_tasks == 0:
+            completion_rate = 0
+        else:
+            completion_rate = int((completed_tasks / total_tasks) * 100)
+
+
+
+        self.create_stat_card(
+        stats_top,
+        "🔥 Day Streak",
+        str(self.streak_manager.get_streak())
+        )
+
+        self.create_stat_card(
+            stats_top,
+            "✅ Tasks Completed",
+            str(completed_tasks)
+        )
+
+        self.create_stat_card(
+            stats_top,
+            "📈 Completion Rate",
+            f"{completion_rate}%"
+        )
+
+        self.create_stat_card(
+            stats_top,
+            "🌊 Ripple Score",
+            str(ripple_score)
+        )
+
+
+        breakdown_card = ctk.CTkFrame(self.main_frame, corner_radius=15, fg_color="#1e293b")
+        breakdown_card.pack(fill="x", padx=30, pady=15)
+
+
+        ctk.CTkLabel(
+            breakdown_card,
+            text="Task Breakdown",
+            font=("Arial", 18, "bold")
+        ).pack(anchor="w", padx=20, pady=(15, 10))
+
+        ctk.CTkLabel(
+            breakdown_card,
+            text=f"Completed: {completed_tasks}",
+            font=("Arial", 15)
+        ).pack(anchor="w", padx=20, pady=5)
+
+        ctk.CTkLabel(
+            breakdown_card,
+            text=f"Pending: {total_tasks - completed_tasks}",
+            font=("Arial", 15)
+        ).pack(anchor="w", padx=20, pady=5)
+
+        ctk.CTkLabel(
+            breakdown_card,
+            text=f"Total Tasks: {total_tasks}",
+            font=("Arial", 15)
+        ).pack(anchor="w", padx=20, pady=(5, 15))
