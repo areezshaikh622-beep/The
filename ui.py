@@ -205,8 +205,15 @@ class RipplePlannerApp(ctk.CTk):
         task_list_frame.pack(fill="both", expand=True, padx=30, pady=10)
 
         for task in self.planner.get_tasks():
-            task_row = ctk.CTkFrame(task_list_frame, corner_radius=12)
+            task_row = ctk.CTkFrame(
+                task_list_frame, 
+                corner_radius=12,
+                fg_color="#1e293b",
+                height=55
+            )
+
             task_row.pack(fill="x", pady=8)
+            task_row.pack_propagate(False)
 
             check_text = "✓" if task.completed else "○"
 
@@ -214,26 +221,47 @@ class RipplePlannerApp(ctk.CTk):
                 task_row,
                 text=check_text,
                 width=35,
+                height=35,
+                corner_radius=18,
                 command=lambda t=task: self.complete_task(t)
             ).pack(side="left", padx=15, pady=15)
 
             ctk.CTkLabel(
                 task_row,
                 text=task.title,
-                font=("Arial", 15, "bold")
+                font=("Arial", 15, "bold"),
+                width=220,
+                anchor="w"
             ).pack(side="left", padx=10)
+
+            difficulty_label = self.get_difficulty_label(task.difficulty)
+
+            # color mapping
+            if difficulty_label == "High":
+                color = "#22c55e"   # green
+            elif difficulty_label == "Medium":
+                color = "#f59e0b"   # orange
+            else:
+                color = "#3b82f6"   # blue
 
             ctk.CTkLabel(
                 task_row,
-                text=f"Difficulty: {task.difficulty}/10",
-                font=("Arial", 13)
+                text=difficulty_label,
+                font=("Arial", 12, "bold"),
+                fg_color=color,
+                text_color="black",
+                corner_radius=8,
+                width=80,
+                height=25
             ).pack(side="left", padx=15)
 
             ctk.CTkLabel(
                 task_row,
                 text=f"Due in {task.days_until_due} days",
-                font=("Arial", 13)
-            ).pack(side="right", padx=15)
+                font=("Arial", 13),
+                width=120,
+                anchor="e"
+            ).pack(side="right", padx=20)
 
     def complete_task(self, task):
         task.toggle_completed()
@@ -298,4 +326,12 @@ class RipplePlannerApp(ctk.CTk):
         ).pack(fill="x", padx=30, pady=25)
 
         popup.bind("<Return>", lambda event: save_task())
+
+    def get_difficulty_label(self, difficulty):
+        if difficulty >= 8:
+            return "High"
+        elif difficulty >= 5:
+            return "Medium"
+        else:
+            return "Low"
 
