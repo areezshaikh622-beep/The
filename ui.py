@@ -70,7 +70,7 @@ class RipplePlannerApp(ctk.CTk):
 
         ctk.CTkLabel(
             ripple_card,
-            text="825",
+            text=str(ripple_score),
             font=("Arial", 40, "bold")
         ).pack(pady=(20, 0))
 
@@ -92,11 +92,15 @@ class RipplePlannerApp(ctk.CTk):
         for task in self.planner.get_tasks():
             check_text = "✓" if task.completed else "○"
 
-            ctk.CTkLabel(
-                focus_card,
-                text=f"{check_text} {task.title}",
-                font=("Arial", 14)
-            ).pack(anchor="w", padx=25, pady=5)
+        ctk.CTkButton(
+            focus_card,
+            text=f"{check_text} {task.title}",
+            font=("Arial", 14),
+            anchor="w",
+            fg_color="transparent",
+            hover_color="#1f2a44",
+            command=lambda t=task: self.complete_task_from_home(t)
+        ).pack(fill="x", padx=20, pady=5)
 
         ctk.CTkButton(
             focus_card,
@@ -150,6 +154,10 @@ class RipplePlannerApp(ctk.CTk):
     def complete_task(self, task):
         task.toggle_completed()
         self.show_tasks()
+    
+    def complete_task_from_home(self, task):
+        task.toggle_completed()
+        self.show_home()
 
 
 
