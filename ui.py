@@ -1,4 +1,5 @@
 import customtkinter as ctk
+from backend.rippler_planner import StreakManager
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -19,8 +20,33 @@ class RipplePlannerApp(ctk.CTk):
         self.main_frame = ctk.CTkFrame(self)
         self.main_frame.pack(side="right", expand=True, fill="both")
 
+        self.streak_manager = StreakManager()
         self.create_sidebar()
         self.show_home()
+       
+
+
+    def create_stat_card(self, parent, title, value):
+        card = ctk.CTkFrame(parent, corner_radius=15, fg_color="#1e293b")  # darker card
+        card.pack(side="left", expand=True, fill="both", padx=10, pady=10)
+
+        # title (small)
+        ctk.CTkLabel(
+            card,
+            text=title,
+            font=("Arial", 12),
+            text_color="#94a3b8"  # grey
+        ).pack(anchor="w", padx=15, pady=(12, 2))
+
+        # value (big)
+        ctk.CTkLabel(
+            card,
+            text=value,
+            font=("Arial", 22, "bold"),
+            text_color="white"
+        ).pack(anchor="w", padx=15, pady=(0, 12))
+
+
 
     def create_sidebar(self):
         ctk.CTkLabel(
@@ -41,6 +67,9 @@ class RipplePlannerApp(ctk.CTk):
 
     def show_home(self):
         self.clear_main()
+
+
+
         ripple_score = self.planner.calculate_total_points()
 
         ctk.CTkLabel(
@@ -67,21 +96,36 @@ class RipplePlannerApp(ctk.CTk):
         completed_tasks = self.planner.count_completed_tasks()
         total_tasks = len(self.planner.get_tasks())
 
-        ctk.CTkLabel(
+        self.create_stat_card(
             stats_frame,
-            text=f"Tasks Completed: {completed_tasks}/{total_tasks}",
-            font=("Arial", 18, "bold")
-        ).pack(side="left", padx=10)
+            "🔥 Day Streak",
+            f"{self.streak_manager.get_streak()} days"
+        )
 
-        ctk.CTkLabel(stats_frame, text=f"Ripple Score: {ripple_score}", font=("Arial", 18, "bold")).pack(side="left", padx=30)
+        self.create_stat_card(
+            stats_frame,
+            "✅ Tasks Completed",
+            f"{completed_tasks}/{total_tasks}"
+        )
 
-       
+        self.create_stat_card(
+            stats_frame,
+            "🌊 Ripple Score",
+            str(ripple_score)
+        )
+
 
         ctk.CTkLabel(
             ripple_card,
             text="Ripple Score",
             font=("Arial", 16, "bold")
         ).pack(anchor="w", padx=20, pady=(15, 5))
+
+        ctk.CTkLabel(ripple_card, 
+            text=f"Streak: {self.streak_manager.get_streak()} days", 
+            font=("Arial", 14)
+        ).pack(pady=5)
+
 
         ctk.CTkLabel(
             ripple_card,
@@ -107,15 +151,15 @@ class RipplePlannerApp(ctk.CTk):
         for task in self.planner.get_tasks():
             check_text = "✓" if task.completed else "○"
 
-        ctk.CTkButton(
-            focus_card,
-            text=f"{check_text} {task.title}",
-            font=("Arial", 14),
-            anchor="w",
-            fg_color="transparent",
-            hover_color="#1f2a44",
-            command=lambda t=task: self.complete_task_from_home(t)
-        ).pack(fill="x", padx=20, pady=5)
+            ctk.CTkButton(
+                focus_card,
+                text=f"{check_text} {task.title}",
+                font=("Arial", 14),
+                anchor="w",
+                fg_color="transparent",
+                hover_color="#1f2a44",
+                command=lambda t=task: self.complete_task_from_home(t)
+            ).pack(fill="x", padx=20, pady=5)
 
         ctk.CTkButton(
             focus_card,
@@ -168,10 +212,19 @@ class RipplePlannerApp(ctk.CTk):
 
     def complete_task(self, task):
         task.toggle_completed()
+
+        if task.completed:
+            self.streak_manager.update_streak()
+
         self.show_tasks()
+        self.show_home()
     
     def complete_task_from_home(self, task):
         task.toggle_completed()
+        
+        if task.completed:
+            self.streak_manager.update_streak()
+
         self.show_home()
 
 
