@@ -1,5 +1,5 @@
 import customtkinter as ctk
-from backend.rippler_planner import StreakManager, Task
+from backend.rippler_planner import StreakManager, Task, GradeManager, Grade
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -9,7 +9,15 @@ class RipplePlannerApp(ctk.CTk):
     def __init__(self, planner):
         super().__init__()
 
+        #test data
+
+
         self.planner = planner
+        self.grade_manager = GradeManager()
+
+        self.grade_manager.add_grade(Grade("Math", 92, 4))
+        self.grade_manager.add_grade(Grade("Physics", 85, 4))
+        self.grade_manager.add_grade(Grade("English", 78, 3))
 
         self.title("RipplePlanner")
         self.geometry("1000x600")
@@ -57,7 +65,7 @@ class RipplePlannerApp(ctk.CTk):
 
         ctk.CTkButton(self.sidebar, text="Home", command=self.show_home).pack(pady=10)
         ctk.CTkButton(self.sidebar, text="Tasks", command=self.show_tasks).pack(pady=10)
-        ctk.CTkButton(self.sidebar, text="Grades").pack(pady=10)
+        ctk.CTkButton(self.sidebar, text="Grades", command=self.show_grades).pack(pady=10)
         ctk.CTkButton(self.sidebar, text="Stats").pack(pady=10)
         ctk.CTkButton(self.sidebar, text="Settings").pack(pady=10)
 
@@ -334,4 +342,57 @@ class RipplePlannerApp(ctk.CTk):
             return "Medium"
         else:
             return "Low"
+        
+    def show_grades(self):
+       
+        self.clear_main()
 
+        ctk.CTkLabel(
+            self.main_frame,
+            text="My Grades",
+            font=("Arial", 26, "bold")
+        ).pack(anchor="w", padx=30, pady=(30, 20))
+
+        # GPA CARD
+        gpa = self.grade_manager.calculate_gpa()
+
+        gpa_card = ctk.CTkFrame(self.main_frame, corner_radius=15, fg_color="#1e293b")
+        gpa_card.pack(fill="x", padx=30, pady=10)
+
+        ctk.CTkLabel(
+            gpa_card,
+            text="GPA",
+            font=("Arial", 16)
+        ).pack(anchor="w", padx=20, pady=(10, 0))
+
+        ctk.CTkLabel(
+            gpa_card,
+            text=f"{gpa:.2f}",
+            font=("Arial", 30, "bold")
+        ).pack(anchor="w", padx=20, pady=(0, 10))
+
+        # GRADES LIST
+        grades_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
+        grades_frame.pack(fill="both", expand=True, padx=30, pady=10)
+
+        for grade in self.grade_manager.get_grades():
+            card = ctk.CTkFrame(grades_frame, corner_radius=12, fg_color="#1e293b")
+            card.pack(fill="x", pady=8)
+
+            ctk.CTkLabel(
+                card,
+                text=grade.course_name,
+                font=("Arial", 16, "bold")
+            ).pack(side="left", padx=20, pady=15)
+
+            ctk.CTkLabel(
+                card,
+                text=grade.get_letter_grade(),
+                font=("Arial", 14)
+            ).pack(side="left", padx=20)
+
+            ctk.CTkLabel(
+                card,
+                text=f"{grade.percent_grade}%",
+                font=("Arial", 14)
+            ).pack(side="right", padx=20)
