@@ -85,10 +85,13 @@ class RipplePlannerApp(ctk.CTk):
         ).pack(anchor="w", padx=30, pady=(0, 20))
 
         top_cards = ctk.CTkFrame(self.main_frame, fg_color="transparent")
-        top_cards.pack(fill="x", padx=30)
+        top_cards.pack(fill="x", padx=30, pady=(10, 5))
 
-        ripple_card = ctk.CTkFrame(top_cards, corner_radius=15)
-        ripple_card.pack(side="left", expand=True, fill="both", padx=(0, 10), pady=10)
+        ripple_card = ctk.CTkFrame(top_cards, corner_radius=15, fg_color="#1e293b")
+        ripple_card.pack(side="left", fill="both", expand=True, padx=(0, 10), pady=10)
+
+        focus_card = ctk.CTkFrame(top_cards, corner_radius=15, fg_color="#1e293b")
+        focus_card.pack(side="left", fill="both", expand=True, padx=(10, 0), pady=10)
 
         stats_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
         stats_frame.pack(fill="x", padx=30, pady=10)
@@ -114,14 +117,8 @@ class RipplePlannerApp(ctk.CTk):
             str(ripple_score)
         )
 
-
         ctk.CTkLabel(
-            ripple_card,
-            text="Ripple Score",
-            font=("Arial", 16, "bold")
-        ).pack(anchor="w", padx=20, pady=(15, 5))
-
-        ctk.CTkLabel(ripple_card, 
+            ripple_card, 
             text=f"Streak: {self.streak_manager.get_streak()} days", 
             font=("Arial", 14)
         ).pack(pady=5)
@@ -129,15 +126,38 @@ class RipplePlannerApp(ctk.CTk):
 
         ctk.CTkLabel(
             ripple_card,
+            text="Ripple Score",
+            font=("Arial", 16, "bold")
+        ).pack(anchor="w", padx=20, pady=(15, 5))
+
+        score_circle = ctk.CTkFrame(
+            ripple_card,
+            width=150,
+            height=150,
+            corner_radius=75,
+            fg_color="#312e81"
+        )
+        score_circle.pack(pady=15)
+        score_circle.pack_propagate(False)
+
+        ctk.CTkLabel(
+            score_circle,
             text=str(ripple_score),
-            font=("Arial", 40, "bold")
-        ).pack(pady=(20, 0))
+            font=("Arial", 36, "bold")
+        ).pack(expand=True)
 
         ctk.CTkLabel(
             ripple_card,
             text="/1000",
+            font=("Arial", 14),
+            text_color="#94a3b8"
+        ).pack()
+
+        ctk.CTkLabel(
+            ripple_card,
+            text=f"Streak: {self.streak_manager.get_streak()} days",
             font=("Arial", 14)
-        ).pack(pady=15)
+        ).pack(pady=(5, 15))
 
         focus_card = ctk.CTkFrame(top_cards, corner_radius=15)
         focus_card.pack(side="left", expand=True, fill="both", padx=(10, 0), pady=10)
