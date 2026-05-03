@@ -1,5 +1,5 @@
 import customtkinter as ctk
-from backend.rippler_planner import StreakManager
+from backend.rippler_planner import StreakManager, Task
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -187,7 +187,8 @@ class RipplePlannerApp(ctk.CTk):
             focus_card,
             text="+ Add Task",
             height=38,
-            corner_radius=10
+            corner_radius=10,
+            command=self.open_add_task_popup
         ).pack(fill="x", padx=20, pady=(15, 20))
 
     def show_tasks(self):
@@ -251,6 +252,50 @@ class RipplePlannerApp(ctk.CTk):
 
         self.show_home()
 
+    def open_add_task_popup(self):
+        popup = ctk.CTkToplevel(self)
+        popup.title("Add Task")
+        popup.geometry("400x400")
+        popup.grab_set()
+
+        ctk.CTkLabel(
+            popup,
+            text="Add New Task",
+            font=("Arial", 22, "bold")
+        ).pack(pady=(25, 15))
 
 
+        title_entry = ctk.CTkEntry(popup, placeholder_text="Task title")
+        title_entry.pack(fill="x", padx=30, pady=8)
+
+        description_entry = ctk.CTkEntry(popup, placeholder_text="Description")
+        description_entry.pack(fill="x", padx=30, pady=8)
+
+        difficulty_entry = ctk.CTkEntry(popup, placeholder_text="Difficulty 1-10")
+        difficulty_entry.pack(fill="x", padx=30, pady=8)
+
+        due_entry = ctk.CTkEntry(popup, placeholder_text="Days until due")
+        due_entry.pack(fill="x", padx=30, pady=8)
+
+        def save_task():
+            title = title_entry.get()
+            description = description_entry.get()
+            difficulty = int(difficulty_entry.get())
+            days_until_due = int(due_entry.get())
+
+            new_task = Task(title, description, difficulty, days_until_due)
+            self.planner.add_task(new_task)
+
+            popup.destroy()
+            self.show_home()
+
+        ctk.CTkButton(
+            popup,
+            text="Save Task",
+            height=40,
+            corner_radius=10,
+            command=save_task
+        ).pack(fill="x", padx=30, pady=25)
+
+        popup.bind("<Return>", lambda event: save_task())
 
