@@ -29,6 +29,14 @@ class RipplePlanner:
             
         return total
 
+    def count_completed_tasks(self):
+        count = 0
+
+        for task in self.tasks:
+            if task.completed:
+                count += 1
+
+        return count
 
 
 class Task:

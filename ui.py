@@ -41,6 +41,7 @@ class RipplePlannerApp(ctk.CTk):
 
     def show_home(self):
         self.clear_main()
+        ripple_score = self.planner.calculate_total_points()
 
         ctk.CTkLabel(
             self.main_frame,
@@ -60,7 +61,21 @@ class RipplePlannerApp(ctk.CTk):
         ripple_card = ctk.CTkFrame(top_cards, corner_radius=15)
         ripple_card.pack(side="left", expand=True, fill="both", padx=(0, 10), pady=10)
 
-        ripple_score = self.planner.calculate_total_points()
+        stats_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
+        stats_frame.pack(fill="x", padx=30, pady=10)
+
+        completed_tasks = self.planner.count_completed_tasks()
+        total_tasks = len(self.planner.get_tasks())
+
+        ctk.CTkLabel(
+            stats_frame,
+            text=f"Tasks Completed: {completed_tasks}/{total_tasks}",
+            font=("Arial", 18, "bold")
+        ).pack(side="left", padx=10)
+
+        ctk.CTkLabel(stats_frame, text=f"Ripple Score: {ripple_score}", font=("Arial", 18, "bold")).pack(side="left", padx=30)
+
+       
 
         ctk.CTkLabel(
             ripple_card,
