@@ -20,7 +20,7 @@ class RipplePlannerApp(ctk.CTk):
         self.grade_manager.add_grade(Grade("English", 78, 3))
 
         self.title("RipplePlanner")
-        self.geometry("1000x700")
+        self.geometry("1100x700")
 
         self.sidebar = ctk.CTkFrame(self, width=200)
         self.sidebar.pack(side="left", fill="y")
@@ -50,7 +50,7 @@ class RipplePlannerApp(ctk.CTk):
         ctk.CTkLabel(
             card,
             text=value,
-            font=("Arial", 22, "bold"),
+            font=("Arial", 18, "bold"),
             text_color="white"
         ).pack(anchor="w", padx=15, pady=(0, 12))
 
@@ -93,10 +93,10 @@ class RipplePlannerApp(ctk.CTk):
         ).pack(anchor="w", padx=30, pady=(0, 20))
 
         top_cards = ctk.CTkFrame(self.main_frame, fg_color="transparent")
-        top_cards.pack(fill="x", padx=30, pady=(10, 5))
+        top_cards.pack(fill="x", padx=30, pady=(5, 10))
 
         bottom_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
-        bottom_frame.pack(fill="x", padx=30, pady=10)
+        bottom_frame.pack(fill="x", padx=30, pady=(5, 20))
 
         # LEFT: Motivation
         motivation_card = ctk.CTkFrame(bottom_frame, corner_radius=15, fg_color="#1e293b")
