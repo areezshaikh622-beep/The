@@ -79,21 +79,32 @@ class Grade:
                      
 
     def get_letter_grade(self):
-    # return A, A-, B+, etc. based on percent_grade
-         if self.percent_grade >= 90:
+        if self.percent_grade >= 90:
             return "A+"
-         elif self.percent_grade >= 85:
+        elif self.percent_grade >= 85:
             return "A"
-         elif self.percent_grade >= 80:
+        elif self.percent_grade >= 80:
             return "A-"
-         elif self.percent_grade >= 77:
+        elif self.percent_grade >= 77:
             return "B+"
-         elif self.percent_grade >= 73:
+        elif self.percent_grade >= 73:
             return "B"
-         elif self.percent_grade >= 70:
+        elif self.percent_grade >= 70:
             return "B-"
-         else:
-            return "C-F"
+        elif self.percent_grade >= 67:
+            return "C+"
+        elif self.percent_grade >= 63:
+            return "C"
+        elif self.percent_grade >= 60:
+            return "C-"
+        elif self.percent_grade >= 57:
+            return "D+"
+        elif self.percent_grade >= 53:
+            return "D"
+        elif self.percent_grade >= 50:
+            return "D-"
+        else:
+            return "F"
 
     def get_gpa_points(self):
         if self.percent_grade >= 90:
@@ -108,10 +119,21 @@ class Grade:
             return 3.0
         elif self.percent_grade >= 70:
             return 2.7
+        elif self.percent_grade >= 67:
+            return 2.3
+        elif self.percent_grade >= 63:
+            return 2.0
+        elif self.percent_grade >= 60:
+            return 1.7
+        elif self.percent_grade >= 57:
+            return 1.3
+        elif self.percent_grade >= 53:
+            return 1.0
+        elif self.percent_grade >= 50:
+            return 0.7
         else:
             return 0.0
         
-    # return 4.0, 3.7, 3.3, etc. based on percent_grade
             
 
         
@@ -144,13 +166,18 @@ class GradeManager:
     def calculate_gpa(self):
         if len(self.grades) == 0:
             return 0
-        
-        total = 0
-        
-        for grade in self.grades:
-            total += grade.get_gpa_points()
 
-        return total / len(self.grades)
+        total_quality_points = 0
+        total_credits = 0
+
+        for grade in self.grades:
+            total_quality_points += grade.get_gpa_points() * grade.credits
+            total_credits += grade.credits
+
+        if total_credits == 0:
+            return 0
+
+        return total_quality_points / total_credits
 
 
 

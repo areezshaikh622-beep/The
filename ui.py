@@ -68,7 +68,7 @@ class RipplePlannerApp(ctk.CTk):
         self.minsize(980, 640)
         self.configure(fg_color=self.BG_COLOR)
 
-        self.sidebar = ctk.CTkFrame(self, width=190, fg_color=self.SIDEBAR_COLOR, corner_radius=0)
+        self.sidebar = ctk.CTkFrame(self, width=210, fg_color=self.SIDEBAR_COLOR, corner_radius=0)
         self.sidebar.pack(side="left", fill="y")
         self.sidebar.pack_propagate(False)
 
@@ -283,7 +283,7 @@ class RipplePlannerApp(ctk.CTk):
         self.create_sidebar_button("Settings", self.show_settings)
 
         profile = ctk.CTkFrame(self.sidebar, fg_color="transparent")
-        profile.pack(side="bottom", fill="x", padx=15, pady=24)
+        profile.pack(side="bottom", fill="x", padx=15, pady=16)
 
         self.sidebar_avatar = ctk.CTkLabel(profile, text="", image=self.profile_ctk_image, width=40, height=40)
         self.sidebar_avatar.pack(side="left", padx=(0, 10))
@@ -297,7 +297,7 @@ class RipplePlannerApp(ctk.CTk):
             text=self.account_tagline,
             font=("Arial", 10),
             text_color=self.MUTED_TEXT,
-            wraplength=95,
+            wraplength=120,
             justify="left"
         )
         self.sidebar_tagline_label.pack(anchor="w")
@@ -337,15 +337,21 @@ class RipplePlannerApp(ctk.CTk):
 
     def filtered_tasks(self):
         tasks = self.planner.get_tasks()
+
         if self.task_filter == "Completed":
             return [task for task in tasks if task.completed]
+
         if self.task_filter == "Upcoming":
             return [task for task in tasks if not task.completed and task.days_until_due > 3]
+
+        # Today tab
+        return [task for task in tasks if not task.completed and task.days_until_due <= 3]
         return tasks
 
     def show_home(self):
         self.clear_main()
         self.set_active_page("Home")
+        self.sync_progress_tracker()
 
         ripple_score = self.planner.calculate_total_points()
         completed_tasks = self.planner.count_completed_tasks()
@@ -407,7 +413,14 @@ class RipplePlannerApp(ctk.CTk):
         focus_header.pack(fill="x", padx=20, pady=(12, 4))
         ctk.CTkLabel(focus_header, text="Today's Focus", font=("Arial", 15, "bold")).pack(side="left")
         ctk.CTkLabel(focus_header, text="", image=self.study_image).pack(side="right")
-        today_tasks = self.planner.get_tasks()
+
+
+        today_tasks = [
+            task for task in self.planner.get_tasks()
+            if not task.completed and task.days_until_due <= 3
+        ]
+
+
         if len(today_tasks) == 0:
             ctk.CTkLabel(
                 focus_card,
@@ -639,10 +652,10 @@ class RipplePlannerApp(ctk.CTk):
             title = title_entry.get().strip()
             description = description_entry.get().strip()
             try:
-                difficulty = int(difficulty_entry.get())
+                difficulty = float(difficulty_entry.get())
                 days_until_due = int(due_entry.get())
             except ValueError:
-                message.configure(text="Difficulty and due date must be numbers.")
+                message.configure(text="Difficulty must be a number. Due date must be a whole number.")
                 return
 
             if title == "":
@@ -674,6 +687,17 @@ class RipplePlannerApp(ctk.CTk):
         header = ctk.CTkFrame(self.main_frame, fg_color="transparent")
         header.pack(fill="x", padx=34, pady=(22, 14))
         ctk.CTkLabel(header, text="My Grades", font=("Arial", 26, "bold")).pack(side="left")
+
+        ctk.CTkButton(
+            header,
+            text="+ Add Grade",
+            width=120,
+            height=34,
+            fg_color=self.ACCENT,
+            hover_color=self.ACCENT_HOVER,
+            command=self.open_add_grade_popup
+        ).pack(side="right", padx=(10, 0))
+
         ctk.CTkOptionMenu(
             header,
             values=["Current Semester"],
@@ -844,7 +868,7 @@ class RipplePlannerApp(ctk.CTk):
         progress_card = self.create_card(middle, side="left", fill="both", expand=True, padx=(0, 8), pady=0)
         breakdown_card = self.create_card(middle, side="left", fill="both", expand=True, padx=(8, 0), pady=0)
 
-        ctk.CTkLabel(progress_card, text="Progress Over Time", font=("Arial", 15, "bold")).pack(anchor="w", padx=20, pady=(16, 10))
+        ctk.CTkLabel(progress_card, text="Task Completion Progress", font=("Arial", 15, "bold")).pack(anchor="w", padx=20, pady=(16, 10))
         self.create_progress_bars(progress_card)
 
         ctk.CTkLabel(breakdown_card, text="Task Breakdown", font=("Arial", 15, "bold")).pack(anchor="w", padx=20, pady=(16, 10))
@@ -881,9 +905,10 @@ class RipplePlannerApp(ctk.CTk):
             while len(values) < 6:
                 values.append(values[-1] if values else 30)
 
-        labels = ["Apr 30", "May 5", "May 10", "May 15", "May 20", "May 25"]
+        labels = [f"Task {i + 1}" for i in range(len(values))]
+        tick_positions = list(range(len(values)))
+
         x_values = list(range(len(values)))
-        tick_positions = [0, max(1, len(values) // 5), max(2, len(values) // 5 * 2), max(3, len(values) // 5 * 3), max(4, len(values) // 5 * 4), len(values) - 1]
 
         figure = Figure(figsize=(4.5, 1.9), dpi=100, facecolor=self.CARD_COLOR)
         ax = figure.add_subplot(111)
@@ -1031,18 +1056,7 @@ class RipplePlannerApp(ctk.CTk):
         ctk.CTkLabel(preferences, text="Preferences", font=("Arial", 16, "bold")).pack(anchor="w", padx=20, pady=(18, 10))
         pref_row = ctk.CTkFrame(preferences, fg_color="transparent")
         pref_row.pack(fill="x", padx=20, pady=(0, 18))
-        ctk.CTkSwitch(
-            pref_row,
-            text="Dark Mode",
-            progress_color=self.ACCENT,
-            button_color="#ffffff"
-        ).pack(side="left", padx=(0, 24))
-        ctk.CTkSwitch(
-            pref_row,
-            text="Notifications",
-            progress_color=self.ACCENT,
-            button_color="#ffffff"
-        ).pack(side="left")
+
 
     def choose_profile_photo(self, preview_label=None):
         path = filedialog.askopenfilename(
@@ -1146,16 +1160,7 @@ class RipplePlannerApp(ctk.CTk):
         if task.completed and self.task_filter == "Completed":
             return "Done"
         title = task.title.lower()
-        if "study math" in title:
-            return "2:00 PM"
-        if "physics" in title:
-            return "4:30 PM"
-        if "read" in title:
-            return "7:00 PM"
-        if "workout" in title:
-            return "8:30 PM"
-        if "review" in title:
-            return "--"
+    def format_task_time(self, task):
         return self.format_due(task)
 
     def get_difficulty_label(self, difficulty):
